@@ -616,7 +616,15 @@ class GamePackageManager private constructor(
             (lib == GXCORE && !coreRuntimeRequired) ||
                     (lib == MAE_SDK && !coreRuntimeRequired && !hasMaeSdk)
         }
-        val allLibs = requiredLibs + runtimeBundledLibraries
+        // Minecraft's main library has DT_NEEDED entries for support libraries
+        // such as libmaesdk.so. Android's linker must have those libraries loaded
+        // in this process before System.load(libminecraftpe.so) is attempted.
+        // Keep the game library last instead of following requiredLibraries()'
+        // historical order, which placed libminecraftpe.so before the SDK bundle.
+        val mainGameLibrary = "libminecraftpe.so"
+        val allLibs = requiredLibs.filterNot { it == mainGameLibrary } +
+                runtimeBundledLibraries.filterNot { it == mainGameLibrary } +
+                requiredLibs.filter { it == mainGameLibrary }
         val loadableLibs = allLibs.filterNot { lib ->
             val libName = normalizeLibraryName(lib)
             excludeLibs.contains(libName) || excludeLibs.contains(lib)
