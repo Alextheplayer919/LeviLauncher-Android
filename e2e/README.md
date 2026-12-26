@@ -2,7 +2,7 @@
 
 `run_e2e.py` drives the real launcher on a device or emulator from pressing **Launch** to a
 running game, using a placeholder game package instead of Minecraft. Everything on the launcher
-side runs for real: version detection, the Play Store and login gates, extraction and native image
+side runs for real: version detection, the login gate, extraction and native image
 preparation of the game libraries, the preloader, inbuilt mods, `MinecraftActivity` and the stub
 `com.mojang.minecraftpe` classes.
 
@@ -43,8 +43,6 @@ All placeholder output is logged under the `LeviPlaceholder` tag.
 
 - **Device**: one that can run arm64-v8a code. An x86_64 emulator image with ARM translation
   (Android 11+) works; the launcher itself only ships arm64-v8a.
-- **Play Store check**: add `dev.skip_play_store_check=true` to `local.properties`. Only debug
-  builds read it; CI never sets it, so published APKs keep the check.
 - **Discord SDK library**: the launcher's prebuilt `libgxcore.so` links against
   `libdiscord_partner_sdk.so`, so `app/libs/discord_partner_sdk.aar` must contain
   `jni/arm64-v8a/libdiscord_partner_sdk.so`. CI downloads the real AAR with a token; without access,

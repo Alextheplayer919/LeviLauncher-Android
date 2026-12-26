@@ -178,7 +178,6 @@
     <string name="theme_light">Светлая тема</string>
     <string name="theme_dark">Тёмная тема</string>
 
-    <string name="error_no_browser">Браузер не доступен</string>
     <!-- License & Security -->
     <string name="eula_title">Лицензионное соглашение LeviLauncher</string>
     <string name="eula_message"><b>Добро пожаловать в LeviLauncher</b>\n\nПри использовании данной программы вы соглашаетесь с тем что:\n\n• Это <b>неофициальный</b> лаунчер Minecraft\n• Вам необходимо владеть <b>лицензионной</b> копией Minecraft\n• Любая форма пиратства и читов запрещена\n• Моды/наборы ресурсов используются на ваш риск\n• Не связано с Mojang/Microsoft\n\nДальнейшее использование означает согласие с лицензионным соглашением</string>
@@ -409,13 +408,6 @@
         <item quantity="other">%1$d слоя • снизу → вверх</item>
     </plurals>
 
-    <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">Требуется версия из Play Маркета</string>
-    <string name="minecraft_playstore_required_message">Этот лаунчер работает только с официальным приложением Minecraft из Google Play Маркета. Пожалуйста, установите версию из Play Маркета, чтобы продолжить.</string>
-    <string name="buy_minecraft">Получить Minecraft</string>
-    <string name="minecraft_not_installed_title">Minecraft не установлен</string>
-    <string name="minecraft_not_installed_message">Похоже, что Minecraft не установлен на вашем устройстве. Пожалуйста, установите его из Google Play Маркета, чтобы использовать этот лаунчер.</string>
-    <string name="install_minecraft">Установить Minecraft</string>
     <string name="genuine_badge_label">Лицензия не подтверждена</string>
     <string name="invalid_license_detected_toast">Обнаружена нелицензионная версия Minecraft. Убедитесь, что Minecraft установлен из Google Play Маркета</string>
 

@@ -178,7 +178,6 @@
     <string name="theme_light">Sáng</string>
     <string name="theme_dark">Tối</string>
 
-    <string name="error_no_browser">Không có trình duyệt nào khả dụng</string>
     <!-- License & Security -->
     <string name="eula_title">Thỏa thuận cấp phép LeviLauncher</string>
     <string name="eula_message"><b>Chào mừng bạn đến với LeviLauncher</b>\n\nBằng cách sử dụng phần mềm này, bạn đồng ý với các điều khoản sau:\n\n• Đây là trình khởi chạy Minecraft  <b>không chính thức</b>\n• Bạn phải sở hữu một bản sao Minecraft <b>được cấp phép</b> \n• Mọi hình thức vi phạm bản quyền hoặc gian lận đều bị nghiêm cấm\n• Việc sử dụng các bản Mods/gói tài nguyên là do bạn tự chịu rủi ro\n• Không liên kết với Mojang/Microsoft\n\nViệc tiếp tục sử dụng đồng nghĩa với việc bạn đồng ý</string>
@@ -407,13 +406,6 @@
         <item quantity="other">%1$d lớp • dưới → trên</item>
     </plurals>
 
-    <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">Cần có phiên bản Play Store</string>
-    <string name="minecraft_playstore_required_message">Trình khởi chạy này chỉ hoạt động với ứng dụng Minecraft chính thức từ Google Play Store. Vui lòng cài đặt phiên bản từ Play Store để tiếp tục.</string>
-    <string name="buy_minecraft">Lấy Minecraft</string>
-    <string name="minecraft_not_installed_title">Minecraft chưa được cài đặt</string>
-    <string name="minecraft_not_installed_message">Minecraft chưa được cài đặt trên thiết bị của bạn. Vui lòng cài đặt trò chơi từ Google Play Store để sử dụng launcher này.</string>
-    <string name="install_minecraft">Cài đặt Minecraft</string>
     <string name="genuine_badge_label">Giấy phép chưa được xác minh</string>
     <string name="invalid_license_detected_toast">Đã phát hiện Minecraft không phải bản chính hãng. Hãy đảm bảo Minecraft của bạn được tải từ Google Play Store.</string>
 

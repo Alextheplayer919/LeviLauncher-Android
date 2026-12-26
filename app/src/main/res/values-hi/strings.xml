@@ -178,7 +178,6 @@
     <string name="theme_light">लाइट मोड</string>
     <string name="theme_dark">डार्क मोड</string>
 
-    <string name="error_no_browser">कोई ब्राउज़र उपलब्ध नहीं है</string>
     <!-- License & Security -->
     <string name="eula_title">LeviLauncher लाइसेंस समझौता</string>
     <string name="eula_message"><b>LeviLauncher में आपका स्वागत है</b>\n\nइस सॉफ़्टवेयर का उपयोग करके आप सहमत हैं:\n\n• यह एक <b>अनौपचारिक</b> Minecraft लॉन्चर है\n• आपके पास Minecraft की एक <b>लाइसेंस प्राप्त</b> प्रति होनी चाहिए\n• किसी भी प्रकार की पायरेसी या धोखाधड़ी निषिद्ध है\n• मॉड्स/रिसोर्स पैक्स का उपयोग आपके अपने जोखिम पर है\n• Mojang/Microsoft से संबद्ध नहीं है\n\nनिरंतर उपयोग समझौते का गठन करता है</string>
@@ -407,13 +406,6 @@
         <item quantity="other">%1$d परतें • नीचे → ऊपर</item>
     </plurals>
 
-    <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">Play Store संस्करण आवश्यक है</string>
-    <string name="minecraft_playstore_required_message">यह लॉन्चर केवल Google Play Store से आधिकारिक Minecraft ऐप के साथ काम करता है। कृपया जारी रखने के लिए Play Store संस्करण इंस्टॉल करें।</string>
-    <string name="buy_minecraft">Minecraft प्राप्त करें</string>
-    <string name="minecraft_not_installed_title">Minecraft इंस्टॉल नहीं है</string>
-    <string name="minecraft_not_installed_message">आपके डिवाइस पर Minecraft इंस्टॉल नहीं है। कृपया इस लॉन्चर का उपयोग करने के लिए इसे Google Play Store से इंस्टॉल करें।</string>
-    <string name="install_minecraft">Minecraft इंस्टॉल करें</string>
     <string name="genuine_badge_label">लाइसेंस सत्यापित नहीं है</string>
     <string name="invalid_license_detected_toast">गैर-वास्तविक Minecraft का पता चला। सुनिश्चित करें कि Minecraft Google Play Store से है</string>
 

@@ -178,7 +178,6 @@
     <string name="theme_light">ライトモード</string>
     <string name="theme_dark">ダークモード</string>
 
-    <string name="error_no_browser">利用可能なブラウザがありません</string>
     <!-- License & Security -->
     <string name="eula_title">LeviLauncher使用許諾契約</string>
     <string name="eula_message"><b>LeviLauncher へようこそ</b>\n\nこのソフトウェアを使用することにより、以下に同意したとみなされます：\n\n• これは<b>非公式</b>の Minecraft ランチャーです\n• <b>ライセンスされた</b> Minecraft のコピーを所有している必要があります\n• いかなる形式の海賊版やチートも禁止されています\n• モッドやリソースパックの使用は自己責任です\n• Mojang / Microsoft とは提携していません\n\n継続使用は同意を構成します</string>
@@ -407,13 +406,6 @@
         <item quantity="other">%1$dレイヤー • 下 → 上</item>
     </plurals>
 
-    <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">Play ストア版が必要です</string>
-    <string name="minecraft_playstore_required_message">このランチャーは Google Play ストアの公式アプリでのみ動作します。</string>
-    <string name="buy_minecraft">Minecraft を入手</string>
-    <string name="minecraft_not_installed_title">Minecraft が未インストール</string>
-    <string name="minecraft_not_installed_message">Minecraft がインストールされていません。Google Play ストアからインストールしてください。</string>
-    <string name="install_minecraft">Minecraft をインストール</string>
     <string name="genuine_badge_label">ライセンス未確認</string>
     <string name="invalid_license_detected_toast">非正規品が検出されました。Play ストアからの Minecraft であることを確認してください。</string>
 

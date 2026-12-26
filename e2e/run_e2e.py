@@ -189,10 +189,6 @@ class Run:
     # -- setup ---------------------------------------------------------------------------------
     def check_local_setup(self):
         self.step('Check local launcher setup')
-        props = os.path.join(ROOT, 'local.properties')
-        text = open(props, encoding='utf-8').read() if os.path.exists(props) else ''
-        if not re.search(r'^\s*dev\.skip_play_store_check\s*=\s*true\s*$', text, re.M):
-            raise TestFailure('local.properties needs dev.skip_play_store_check=true (see e2e/README.md)')
         aar = os.path.join(ROOT, 'app', 'libs', 'discord_partner_sdk.aar')
         if not os.path.exists(aar) or 'jni/arm64-v8a/libdiscord_partner_sdk.so' not in zipfile.ZipFile(aar).namelist():
             raise TestFailure('app/libs/discord_partner_sdk.aar has no jni/arm64-v8a/libdiscord_partner_sdk.so; '

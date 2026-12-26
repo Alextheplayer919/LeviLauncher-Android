@@ -178,7 +178,6 @@
     <string name="theme_light">Light Mode</string>
     <string name="theme_dark">Dark Mode</string>
 
-    <string name="error_no_browser">No browser available</string>
     <!-- License & Security -->
     <string name="eula_title">LeviLauncher License Agreement</string>
     <string name="eula_message"><b>Welcome to LeviLauncher</b>\n\nBy using this software you agree to:\n\n• This is an <b>unofficial</b> Minecraft launcher\n• You must own a <b>licensed</b> copy of Minecraft\n• Any form of piracy or cheating is prohibited\n• Mods/resource packs are used at your own risk\n• Not affiliated with Mojang/Microsoft\n\nContinued use constitutes agreement</string>
@@ -407,13 +406,6 @@
         <item quantity="other">%1$d layers • bottom → top</item>
     </plurals>
 
-    <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">Play Store Version Required</string>
-    <string name="minecraft_playstore_required_message">This launcher works only with the official Minecraft app from the Google Play Store. Please install the Play Store version to continue.</string>
-    <string name="buy_minecraft">Get Minecraft</string>
-    <string name="minecraft_not_installed_title">Minecraft Not Installed</string>
-    <string name="minecraft_not_installed_message">Minecraft isn’t installed on your device. Please install it from the Google Play Store to use this launcher.</string>
-    <string name="install_minecraft">Install Minecraft</string>
     <string name="genuine_badge_label">License not verified</string>
     <string name="invalid_license_detected_toast">Non-genuine Minecraft detected. Ensure Minecraft is from Google Play Store</string>
 
