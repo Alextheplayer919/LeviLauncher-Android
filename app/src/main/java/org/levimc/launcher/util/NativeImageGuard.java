@@ -10,7 +10,7 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class NativeImageGuard {
-    public static final String TOKEN = "img_v5";
+    public static final String TOKEN = "img_v6";
     private static final ConcurrentHashMap<String, FileState> CLEAN_FILES = new ConcurrentHashMap<>();
 
     private NativeImageGuard() {
@@ -29,7 +29,7 @@ public final class NativeImageGuard {
             return false;
         }
 
-        return scan(soFile);
+        return false;
     }
 
     public static boolean processIfNeeded(File soFile) {
@@ -50,12 +50,12 @@ public final class NativeImageGuard {
         if (!stagedFile.isFile() || stagedFile.length() == 0) {
             throw new IOException("Native library is empty: " + output.getName());
         }
-        if (!NativeBridgeHelper.ensureGxCoreLoaded()) {
-            throw new IOException("Failed to load native image preparation");
+        if (!isElfImage(stagedFile)) {
+            throw new IOException("Invalid ELF native library: " + output.getName());
         }
-        if (!NativeBridgeHelper.rewriteImage(stagedFile.getAbsolutePath(), stagedFile.getAbsolutePath())) {
-            throw new IOException("Failed to prepare native library: " + output.getName());
-        }
+
+        // Publish the original ELF unchanged. Native image rewriting used to
+        // require libgxcore.so, which is not needed for the 1.26.60 runtime.
         try (RandomAccessFile file = new RandomAccessFile(stagedFile, "rw")) {
             file.getFD().sync();
         }
@@ -75,9 +75,6 @@ public final class NativeImageGuard {
         if (soFile == null || !soFile.isFile() || soFile.length() == 0) {
             return false;
         }
-        if (!NativeBridgeHelper.ensureGxCoreLoaded()) {
-            return false;
-        }
         try {
             String path = soFile.getAbsolutePath();
             if (ignoreMarker) {
@@ -90,23 +87,18 @@ public final class NativeImageGuard {
                     return true;
                 }
             }
-            if (!scan(soFile)) {
-                markClean(soFile);
-                return true;
-            }
-            File tempFile = new File(soFile.getAbsolutePath() + ".img.tmp");
-            if (tempFile.exists() && !tempFile.delete()) {
-                throw new IOException("Failed to delete stale temp file: " + tempFile.getAbsolutePath());
-            }
 
-            if (!NativeBridgeHelper.rewriteImage(inputPath(soFile.getAbsolutePath()), tempFile.getAbsolutePath())) {
-                tempFile.delete();
-                return false;
+            // Validate and record native images without rewriting them.
+            // This keeps extraction independent of the closed gxcore rewriter.
+            if (!isElfImage(soFile)) {
+                throw new IOException("Invalid ELF native library: " + soFile.getName());
             }
-
-            Files.move(tempFile.toPath(), soFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-            soFile.setReadable(true, true);
-            soFile.setReadOnly();
+            if (!soFile.canRead() && !soFile.setReadable(true, true)) {
+                throw new IOException("Failed to make native library readable: " + soFile.getName());
+            }
+            if (soFile.canWrite() && !soFile.setReadOnly()) {
+                throw new IOException("Failed to keep native library read-only: " + soFile.getName());
+            }
             markClean(soFile);
             return true;
         } catch (Exception e) {
@@ -137,11 +129,16 @@ public final class NativeImageGuard {
         return count;
     }
 
-    private static boolean scan(File soFile) {
-        if (!NativeBridgeHelper.ensureGxCoreLoaded()) {
+    private static boolean isElfImage(File file) {
+        try (RandomAccessFile image = new RandomAccessFile(file, "r")) {
+            return image.length() >= 4
+                    && image.readUnsignedByte() == 0x7f
+                    && image.readUnsignedByte() == 'E'
+                    && image.readUnsignedByte() == 'L'
+                    && image.readUnsignedByte() == 'F';
+        } catch (IOException error) {
             return false;
         }
-        return NativeBridgeHelper.scanImage(inputPath(soFile.getAbsolutePath()));
     }
 
     private static File cleanMarker(File file) {
@@ -189,10 +186,6 @@ public final class NativeImageGuard {
             }
         } catch (Exception ignored) {
         }
-    }
-
-    private static String inputPath(String path) {
-        return path;
     }
 
     private static final class FileState {
