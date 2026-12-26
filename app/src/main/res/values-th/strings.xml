@@ -178,7 +178,6 @@
     <string name="theme_light">โหมดสว่าง</string>
     <string name="theme_dark">โหมดมืด</string>
 
-    <string name="error_no_browser">ไม่มีเบราว์เซอร์</string>
     <!-- License & Security -->
     <string name="eula_title">ข้อตกลงสิทธิ์ใช้งาน LeviLauncher</string>
     <string name="eula_message"><b>ยินดีต้อนรับสู่ LeviLauncher</b>\n\nเมื่อใช้ซอฟต์แวร์นี้ คุณยอมรับว่า:\n\n• นี่คือตัวเปิด Minecraft ที่<b>ไม่เป็นทางการ</b>\n• คุณต้องมี Minecraft ที่<b>ได้รับอนุญาตอย่างถูกต้อง</b>\n• ห้ามละเมิดลิขสิทธิ์หรือโกงทุกรูปแบบ\n• คุณรับความเสี่ยงเองในการใช้ม็อดและชุดทรัพยากร\n• ไม่มีความเกี่ยวข้องกับ Mojang/Microsoft\n\nการใช้งานต่อถือว่ายอมรับข้อตกลง</string>
@@ -406,15 +405,6 @@
         <item quantity="other">%1$d ชั้น • ล่าง → บน</item>
     </plurals>
 
-    <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">ต้องใช้เวอร์ชัน Play Store</string>
-    <string name="minecraft_playstore_required_message">ตัวเปิดเกมนี้ใช้ได้เฉพาะ Minecraft ทางการจาก Google Play Store โปรดติดตั้งเวอร์ชัน Play Store เพื่อดำเนินการต่อ</string>
-    <string name="buy_minecraft">รับ Minecraft</string>
-    <string name="minecraft_not_installed_title">ยังไม่ได้ติดตั้ง Minecraft</string>
-    <string name="minecraft_not_installed_message">Minecraft ยังไม่ได้ติดตั้งในอุปกรณ์ โปรดติดตั้งจาก Google Play Store เพื่อใช้ตัวเปิดเกมนี้</string>
-    <string name="install_minecraft">ติดตั้ง Minecraft</string>
-    <string name="genuine_badge_label">ยังไม่ได้ตรวจสอบสิทธิ์ใช้งาน</string>
-    <string name="invalid_license_detected_toast">ตรวจพบ Minecraft ที่ไม่ใช่ของแท้ ตรวจสอบว่า Minecraft มาจาก Google Play Store</string>
 
     <string name="full_mods_title">ม็อด</string>
     <string name="total_mods">ม็อดทั้งหมด:</string>

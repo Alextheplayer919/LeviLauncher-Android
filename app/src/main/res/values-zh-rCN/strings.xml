@@ -178,7 +178,6 @@
     <string name="theme_light">强制白天</string>
     <string name="theme_dark">强制夜间</string>
 
-    <string name="error_no_browser">无法打开浏览器</string>
     <!-- License & Security -->
     <string name="eula_title">LeviLauncher 用户协议</string>
     <string name="eula_message"><b>欢迎使用 LeviLauncher</b>\n\n使用本软件即表示您同意：\n\n• 此为<b>非官方</b> Minecraft 启动器\n• 您需拥有<b>合法授权</b>的 Minecraft 副本\n• 禁止任何形式的盗版或作弊行为\n• 模组/资源包使用风险自负\n• 与 Mojang/Microsoft 无关联\n\n继续使用视为接受条款</string>
@@ -407,15 +406,6 @@
         <item quantity="other">%1$d 层 • 底部 → 顶部</item>
     </plurals>
 
-    <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">需要 Play 商店版本</string>
-    <string name="minecraft_playstore_required_message">此启动器仅适用于从 Google Play 商店下载的官方 Minecraft。请安装 Play 商店版本后再继续。</string>
-    <string name="buy_minecraft">获取 Minecraft</string>
-    <string name="minecraft_not_installed_title">未安装 Minecraft</string>
-    <string name="minecraft_not_installed_message">您的设备上似乎没有安装 Minecraft。请先从 Google Play 商店安装以使用此启动器。</string>
-    <string name="install_minecraft">安装 Minecraft</string>
-    <string name="genuine_badge_label">未通过正版验证</string>
-    <string name="invalid_license_detected_toast">非正版MC，请确保设备上MC来自于谷歌商店</string>
 
     <string name="full_mods_title">模组 </string>
     <string name="total_mods">模组总数：</string>

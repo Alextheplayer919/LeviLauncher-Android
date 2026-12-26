@@ -178,7 +178,6 @@
     <string name="theme_light">라이트 모드</string>
     <string name="theme_dark">다크 모드</string>
 
-    <string name="error_no_browser">사용 가능한 브라우저 없음</string>
     <!-- License & Security -->
     <string name="eula_title">LeviLauncher 사용권 계약</string>
     <string name="eula_message"><b>LeviLauncher에 오신 것을 환영합니다</b>\n\n이 소프트웨어를 사용하면 다음 사항에 동의하는 것입니다.\n\n• <b>비공식</b> Minecraft 런처입니다.\n• <b>정품</b> Minecraft를 소유해야 합니다.\n• 모든 형태의 불법 복제 및 부정행위는 금지됩니다.\n• 모드와 리소스 팩 사용에 따른 책임은 사용자에게 있습니다.\n• Mojang/Microsoft와 관련이 없습니다.\n\n계속 사용하면 약관에 동의한 것으로 간주합니다.</string>
@@ -406,15 +405,6 @@
         <item quantity="other">레이어 %1$d개 • 아래 → 위</item>
     </plurals>
 
-    <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">Play Store 버전 필요</string>
-    <string name="minecraft_playstore_required_message">이 런처는 Google Play Store의 공식 Minecraft 앱에서만 작동합니다. 계속하려면 Play Store 버전을 설치하세요.</string>
-    <string name="buy_minecraft">Minecraft 받기</string>
-    <string name="minecraft_not_installed_title">Minecraft가 설치되지 않음</string>
-    <string name="minecraft_not_installed_message">기기에 Minecraft가 설치되어 있지 않습니다. 이 런처를 사용하려면 Google Play Store에서 설치하세요.</string>
-    <string name="install_minecraft">Minecraft 설치</string>
-    <string name="genuine_badge_label">라이선스 미확인</string>
-    <string name="invalid_license_detected_toast">정품이 아닌 Minecraft가 감지되었습니다. Google Play Store에서 받은 Minecraft인지 확인하세요.</string>
 
     <string name="full_mods_title">모드</string>
     <string name="total_mods">전체 모드:</string>

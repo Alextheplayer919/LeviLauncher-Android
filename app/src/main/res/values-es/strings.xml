@@ -178,7 +178,6 @@
     <string name="theme_light">Modo Claro</string>
     <string name="theme_dark">Modo Oscuro</string>
 
-    <string name="error_no_browser">No hay navegador disponible</string>
     <!-- License & Security -->
     <string name="eula_title">Acuerdo de licencia de LeviLauncher</string>
     <string name="eula_message"><b>Bienvenido a LeviLauncher</b>\n\nAl usar este software aceptas que:\n\n• Este es un launcher <b>no oficial</b> de Minecraft\n• Debes poseer una copia <b>con licencia</b> de Minecraft\n• Se prohíbe cualquier forma de piratería o trampa\n• Los mods/packs se usan bajo tu propio riesgo\n• No está afiliado con Mojang/Microsoft\n\nEl uso continuo constituye un acuerdo</string>
@@ -407,15 +406,6 @@
         <item quantity="other">%1$d capas • abajo → arriba</item>
     </plurals>
 
-    <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">Se requiere versión de Play Store</string>
-    <string name="minecraft_playstore_required_message">Este launcher solo funciona con la app oficial de Minecraft desde Google Play Store. Por favor instálala para continuar.</string>
-    <string name="buy_minecraft">Obtener Minecraft</string>
-    <string name="minecraft_not_installed_title">Minecraft no instalado</string>
-    <string name="minecraft_not_installed_message">Minecraft no está instalado en tu dispositivo. Por favor instálalo desde Google Play Store para usar este launcher.</string>
-    <string name="install_minecraft">Instalar Minecraft</string>
-    <string name="genuine_badge_label">Licencia no verificada</string>
-    <string name="invalid_license_detected_toast">Minecraft no original detectado. Asegúrate de tener Minecraft de Google Play Store</string>
 
     <string name="full_mods_title">Mods </string>
     <string name="total_mods">Total de mods:</string>
