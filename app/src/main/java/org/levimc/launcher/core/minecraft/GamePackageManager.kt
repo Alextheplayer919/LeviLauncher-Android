@@ -497,6 +497,35 @@ class GamePackageManager private constructor(
         }
     }
 
+    /** Emits enough state to diagnose Android linker namespace/dependency lookup failures. */
+    private fun reportNativeDependencyState(requestedLibrary: String) {
+        val gameLibrary = File(nativeLibDir, requestedLibrary)
+        val maeLibrary = File(nativeLibDir, MAE_SDK)
+        report("Native linker diagnostic for $requestedLibrary")
+        report("Native cache directory: $nativeLibDir")
+        report("Game library: exists=${gameLibrary.isFile}, readable=${gameLibrary.canRead()}, size=${gameLibrary.length()}, path=${gameLibrary.absolutePath}")
+        report("MAE dependency: exists=${maeLibrary.isFile}, readable=${maeLibrary.canRead()}, size=${maeLibrary.length()}, path=${maeLibrary.absolutePath}")
+        try {
+            val mappedMae = File("/proc/self/maps").useLines { lines ->
+                lines.filter { it.contains("libmaesdk.so", ignoreCase = true) }.toList()
+            }
+            if (mappedMae.isEmpty()) {
+                report("MAE linker mapping: no libmaesdk.so entry found in /proc/self/maps")
+            } else {
+                mappedMae.take(8).forEach { report("MAE linker mapping: $it") }
+                if (mappedMae.size > 8) report("MAE linker mapping: ${mappedMae.size - 8} additional entries omitted")
+            }
+        } catch (error: Exception) {
+            report("MAE linker mapping unavailable: ${error.javaClass.simpleName}: ${error.message}")
+        }
+        try {
+            val siblings = File(nativeLibDir).list()?.sorted().orEmpty()
+            report("Native cache entries: ${siblings.filter { it.endsWith(".so") }.joinToString().ifBlank { "<no .so files>" }}")
+        } catch (error: Exception) {
+            report("Native cache listing failed: ${error.message}")
+        }
+    }
+
     @SuppressLint("UnsafeDynamicallyLoadedCode")
     fun loadLibrary(name: String): Boolean {
         return loadLibraryDetailed(name).loaded
@@ -549,6 +578,7 @@ class GamePackageManager private constructor(
 
         val libFile = File(nativeLibDir, fileName)
         val source = "Minecraft extracted library cache"
+        if (fileName == "libminecraftpe.so") reportNativeDependencyState(fileName)
         return if (libFile.exists() && libFile.length() > 0) {
             try {
                 ensureReadOnly(libFile)
@@ -556,6 +586,8 @@ class GamePackageManager private constructor(
                 LibraryLoadResult(normalizedName, fileName, source, true, elapsedSince(startedAt), libFile.absolutePath)
             } catch (e: UnsatisfiedLinkError) {
                 val detail = e.message ?: e.javaClass.simpleName
+                if (fileName == "libminecraftpe.so") reportNativeDependencyState(fileName)
+                report("Native linker error for $fileName: $detail")
                 Log.e(TAG, "Failed to load $fileName from ${libFile.absolutePath}: $detail")
                 LibraryLoadResult(normalizedName, fileName, source, false, elapsedSince(startedAt), detail)
             } catch (e: Exception) {
