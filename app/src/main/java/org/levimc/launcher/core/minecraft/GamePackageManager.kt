@@ -333,6 +333,15 @@ class GamePackageManager private constructor(
         return MinecraftVersion.isAtLeast(gameVersionName, "1.26.70.00")
     }
 
+    /**
+     * The gxcore runtime bundle is only needed by game versions that use the
+     * newer MallocRedirect or bundled media-decoder path. Older versions can
+     * load their game libraries directly without initializing gxcore.
+     */
+    fun requiresBundledCoreRuntime(): Boolean {
+        return shouldLoadMallocRedirect() || useBundledMediaDecoder
+    }
+
     private fun shouldLoadHttpClient(): Boolean {
         return requiresHttpClient(gameVersionName)
     }
@@ -510,7 +519,11 @@ class GamePackageManager private constructor(
         progressEnd: Int = 74,
         excludeReasons: Map<String, String> = emptyMap()
     ): List<LibraryLoadResult> {
-        val allLibs = requiredLibs + BUNDLED_LIBRARIES
+        val coreRuntimeRequired = requiresBundledCoreRuntime()
+        val runtimeBundledLibraries = BUNDLED_LIBRARIES.filterNot { lib ->
+            !coreRuntimeRequired && (lib == MAE_SDK || lib == GXCORE)
+        }
+        val allLibs = requiredLibs + runtimeBundledLibraries
         val loadableLibs = allLibs.filterNot { lib ->
             val libName = normalizeLibraryName(lib)
             excludeLibs.contains(libName) || excludeLibs.contains(lib)
@@ -606,12 +619,13 @@ class GamePackageManager private constructor(
     companion object {
         private const val TAG = "GamePackageManager"
         private const val EXTRACTOR_VERSION = 3
+        private const val GXCORE = "libgxcore.so"
         private const val MEDIA_DECODER = "libMediaDecoders_Android.so"
         private const val MAE_SDK = "libmaesdk.so"
         private val BUNDLED_LIBRARIES = arrayOf(
             "libPlayFabMultiplayer.so",
             MAE_SDK,
-            "libgxcore.so",
+            GXCORE,
         )
 
         @JvmStatic
