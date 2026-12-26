@@ -70,6 +70,7 @@ public class XalExporter {
             String expectedId = "{" + stringValue(json, "deviceId") + "}";
             SharedPreferences prefs = ctx.getSharedPreferences("org.levimc.xal.crypto", Context.MODE_PRIVATE);
             if (!expectedId.equals(prefs.getString("id", ""))) writeDeviceIdentity(ctx, json);
+            writeAccountsIndex(ctx, account.msUserId);
             return true;
         }
         if (!hasValidToken(json, "xboxLiveXstsToken") || !json.has("msaToken")) return false;
@@ -110,12 +111,34 @@ public class XalExporter {
                 Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP);
     }
 
+    private static void writeAccountsIndex(Context ctx, String msaUserId) {
+        File root = new File(ctx.getApplicationContext().getFilesDir(), "xal");
+        if (!root.isDirectory() && !root.mkdirs()) {
+            throw new IllegalStateException("Minecraft XAL storage could not be created.");
+        }
+        JsonObject account = new JsonObject();
+        account.addProperty("msUserId", msaUserId);
+        account.addProperty("active", true);
+        JsonArray accounts = new JsonArray();
+        accounts.add(account);
+
+        AtomicFile file = new AtomicFile(new File(root, "Xal.Accounts.json"));
+        FileOutputStream output = null;
+        try {
+            output = file.startWrite();
+            output.write(GSON.toJson(accounts).getBytes(StandardCharsets.UTF_8));
+            file.finishWrite(output);
+        } catch (Exception error) {
+            if (output != null) file.failWrite(output);
+            throw new IllegalStateException("Minecraft active-account index could not be saved.", error);
+        }
+    }
+
     private static void clearXalData(Context ctx) {
         File xalDir = new File(ctx.getApplicationContext().getFilesDir(), "xal");
         File[] files = xalDir.listFiles();
         if (files != null) {
             for (File file : files) {
-                if (file.getName().startsWith("Xal.Accounts.json")) continue;
                 if (file.isDirectory()) {
                     deleteDirectory(file);
                 } else {
@@ -239,6 +262,7 @@ public class XalExporter {
         writeJson(uFile, uRoot);
 
         writeDeviceIdentity(ctx, authJson);
+        writeAccountsIndex(ctx, msaUserId);
     }
 
     private static void writeDeviceIdentity(Context ctx, JsonObject authJson) {
