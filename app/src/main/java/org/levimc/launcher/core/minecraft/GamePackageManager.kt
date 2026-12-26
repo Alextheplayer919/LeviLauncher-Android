@@ -124,6 +124,7 @@ class GamePackageManager private constructor(
         removeBundledLibraries(outputDir)
 
         val apkFiles = collectApkFiles()
+        prepareSupportLibraries(apkFiles, outputDir)
         val manifestString = buildExtractionManifest(apkFiles)
         val manifestFile = File(outputDir, ".extraction_manifest")
         val cachedManifest = try {
@@ -232,6 +233,53 @@ class GamePackageManager private constructor(
             .sortedBy { it.absolutePath }
     }
 
+    /**
+     * MAE SDK is supplied by some Minecraft packages directly. Prefer that
+     * copy so versions that do not need gxcore can still load telemetry
+     * without extracting the SDK from libgxcore.so.
+     */
+    private fun prepareSupportLibraries(apkFiles: List<File>, outputDir: File) {
+        val output = File(outputDir, MAE_SDK)
+        if (output.isFile && output.length() > 0L) return
+
+        if (version == null || version.isInstalled) {
+            val source = File(packageContext.applicationInfo.nativeLibraryDir, MAE_SDK)
+            if (source.isFile && source.length() > 0L) {
+                try {
+                    source.inputStream().use { input ->
+                        copyStreamToReadOnlyFile(input, output, source.length())
+                    }
+                    report("Copied support library $MAE_SDK from Minecraft native libraries")
+                    return
+                } catch (error: Exception) {
+                    Log.w(TAG, "Failed to copy $MAE_SDK from native library directory: ${error.message}")
+                }
+            }
+        }
+
+        val abiPath = "lib/${getDeviceAbi()}/$MAE_SDK"
+        for (apk in apkFiles) {
+            try {
+                ZipFile(apk.absolutePath).use { zip ->
+                    val entry = zip.getEntry(abiPath) ?: return@use
+                    zip.getInputStream(entry).use { input ->
+                        copyStreamToReadOnlyFile(input, output, entry.size)
+                    }
+                    report("Extracted support library $MAE_SDK from ${apk.name}")
+                    return
+                }
+            } catch (error: Exception) {
+                Log.w(TAG, "Failed to inspect ${apk.name} for $MAE_SDK: ${error.message}")
+            }
+        }
+        report("Minecraft package does not provide $MAE_SDK separately")
+    }
+
+    private fun hasDirectTelemetryLibrary(): Boolean {
+        val file = File(nativeLibDir, MAE_SDK)
+        return file.isFile && file.length() > 0L
+    }
+
     private fun buildCacheState(directory: File): String = cacheState(directory, extractableLibs)
 
     private fun buildExtractionManifest(apkFiles: List<File>): String {
@@ -333,6 +381,15 @@ class GamePackageManager private constructor(
         return MinecraftVersion.isAtLeast(gameVersionName, "1.26.70.00")
     }
 
+    /**
+     * The gxcore runtime bundle is only needed by game versions that use the
+     * newer MallocRedirect or bundled media-decoder path. Older versions can
+     * load their game libraries directly without initializing gxcore.
+     */
+    fun requiresBundledCoreRuntime(): Boolean {
+        return shouldLoadMallocRedirect() || useBundledMediaDecoder
+    }
+
     private fun shouldLoadHttpClient(): Boolean {
         return requiresHttpClient(gameVersionName)
     }
@@ -393,7 +450,16 @@ class GamePackageManager private constructor(
     }
 
     private val telemetryLibraryPath by lazy {
-        if (hasBundledTelemetryLibrary()) gxcoreLibraryPath(MAE_SDK) else null
+        if (!hasBundledTelemetryLibrary()) {
+            null
+        } else {
+            val gameLibrary = File(nativeLibDir, MAE_SDK)
+            if (gameLibrary.isFile && gameLibrary.length() > 0L) {
+                gameLibrary.absolutePath
+            } else {
+                gxcoreLibraryPath(MAE_SDK)
+            }
+        }
     }
 
     fun hasBundledTelemetryLibrary(): Boolean = !useBundledMediaDecoder
@@ -442,8 +508,10 @@ class GamePackageManager private constructor(
         val normalizedName = normalizeLibraryName(name)
         val startedAt = SystemClock.elapsedRealtime()
 
-        val inGxCore = fileName == MAE_SDK || (useBundledMediaDecoder && fileName == MEDIA_DECODER)
-        if (inGxCore || isLauncherBundledLibrary(fileName)) {
+        val hasExtractedMaeSdk = fileName == MAE_SDK && hasDirectTelemetryLibrary()
+        val inGxCore = (fileName == MAE_SDK && !hasExtractedMaeSdk) ||
+                (useBundledMediaDecoder && fileName == MEDIA_DECODER)
+        if (inGxCore || (isLauncherBundledLibrary(fileName) && fileName != MAE_SDK)) {
             val source = when {
                 inGxCore -> "gxcore packaged library"
                 normalizedName == "gxcore" -> "launcher bundled bootstrap"
@@ -510,7 +578,13 @@ class GamePackageManager private constructor(
         progressEnd: Int = 74,
         excludeReasons: Map<String, String> = emptyMap()
     ): List<LibraryLoadResult> {
-        val allLibs = requiredLibs + BUNDLED_LIBRARIES
+        val coreRuntimeRequired = requiresBundledCoreRuntime()
+        val hasMaeSdk = hasDirectTelemetryLibrary()
+        val runtimeBundledLibraries = BUNDLED_LIBRARIES.filterNot { lib ->
+            (lib == GXCORE && !coreRuntimeRequired) ||
+                    (lib == MAE_SDK && !coreRuntimeRequired && !hasMaeSdk)
+        }
+        val allLibs = requiredLibs + runtimeBundledLibraries
         val loadableLibs = allLibs.filterNot { lib ->
             val libName = normalizeLibraryName(lib)
             excludeLibs.contains(libName) || excludeLibs.contains(lib)
@@ -606,12 +680,13 @@ class GamePackageManager private constructor(
     companion object {
         private const val TAG = "GamePackageManager"
         private const val EXTRACTOR_VERSION = 3
+        private const val GXCORE = "libgxcore.so"
         private const val MEDIA_DECODER = "libMediaDecoders_Android.so"
         private const val MAE_SDK = "libmaesdk.so"
         private val BUNDLED_LIBRARIES = arrayOf(
             "libPlayFabMultiplayer.so",
             MAE_SDK,
-            "libgxcore.so",
+            GXCORE,
         )
 
         @JvmStatic

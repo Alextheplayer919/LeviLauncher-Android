@@ -372,7 +372,15 @@ object MinecraftRuntimePreparer {
                 loadLibrary(gameManager, "MallocRedirect", 66, true, listener, trace)
             }
             loadLibrary(gameManager, "minecraftpe", 70, true, listener, trace)
-            loadLibrary(gameManager, "gxcore", 74, true, listener, trace)
+            if (gameManager.requiresBundledCoreRuntime()) {
+                loadLibrary(gameManager, "gxcore", 74, true, listener, trace)
+            } else {
+                listener.onLog("Skipping libgxcore.so; it is not required by Minecraft ${version.versionCode}")
+                trace.mark(
+                    "Optional native library skipped",
+                    "libgxcore.so - not required by this Minecraft version"
+                )
+            }
         }
         trace.mark("Minecraft library loading finished")
     }

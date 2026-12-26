@@ -12,6 +12,9 @@ object NativeBridgeHelper {
     @Volatile
     private var gxcoreLoaded = false
 
+    @Volatile
+    private var gxcoreLoadAttempted = false
+
     @JvmStatic
     fun getAppContext(): Context {
         return LauncherApplication.context
@@ -22,10 +25,16 @@ object NativeBridgeHelper {
         if (gxcoreLoaded) {
             return true
         }
+        if (gxcoreLoadAttempted) {
+            return false
+        }
         return synchronized(this) {
             if (gxcoreLoaded) {
                 true
+            } else if (gxcoreLoadAttempted) {
+                false
             } else {
+                gxcoreLoadAttempted = true
                 try {
                     System.loadLibrary("gxcore")
                     gxcoreLoaded = true
