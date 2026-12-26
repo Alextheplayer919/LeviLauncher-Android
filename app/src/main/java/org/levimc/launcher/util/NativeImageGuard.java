@@ -29,7 +29,7 @@ public final class NativeImageGuard {
             return false;
         }
 
-        return false;
+        return scan(soFile);
     }
 
     public static boolean processIfNeeded(File soFile) {
@@ -54,8 +54,14 @@ public final class NativeImageGuard {
             throw new IOException("Invalid ELF native library: " + output.getName());
         }
 
-        // Publish the original ELF unchanged. Native image rewriting used to
-        // require libgxcore.so, which is not needed for the 1.26.60 runtime.
+        // Image rewriting is an optional optimization. If gxcore is unavailable
+        // (for example, because one of its private dependencies is absent),
+        // publish the original ELF instead of failing library extraction.
+        boolean gxcoreReady = NativeBridgeHelper.ensureGxCoreLoaded();
+        if (gxcoreReady && !NativeBridgeHelper.rewriteImage(
+                stagedFile.getAbsolutePath(), stagedFile.getAbsolutePath())) {
+            throw new IOException("Failed to prepare native library: " + output.getName());
+        }
         try (RandomAccessFile file = new RandomAccessFile(stagedFile, "rw")) {
             file.getFD().sync();
         }
@@ -88,15 +94,30 @@ public final class NativeImageGuard {
                 }
             }
 
-            // Validate and record native images without rewriting them.
-            // This keeps extraction independent of the closed gxcore rewriter.
             if (!isElfImage(soFile)) {
                 throw new IOException("Invalid ELF native library: " + soFile.getName());
             }
-            if (!soFile.canRead() && !soFile.setReadable(true, true)) {
-                throw new IOException("Failed to make native library readable: " + soFile.getName());
+
+            if (!NativeBridgeHelper.ensureGxCoreLoaded()) {
+                markClean(soFile);
+                return true;
             }
-            if (soFile.canWrite() && !soFile.setReadOnly()) {
+            if (!scan(soFile)) {
+                markClean(soFile);
+                return true;
+            }
+
+            File tempFile = new File(soFile.getAbsolutePath() + ".img.tmp");
+            if (tempFile.exists() && !tempFile.delete()) {
+                throw new IOException("Failed to delete stale temp file: " + tempFile.getAbsolutePath());
+            }
+            if (!NativeBridgeHelper.rewriteImage(
+                    inputPath(soFile.getAbsolutePath()), tempFile.getAbsolutePath())) {
+                tempFile.delete();
+                return false;
+            }
+            Files.move(tempFile.toPath(), soFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            if (!soFile.setReadable(true, true) || !soFile.setReadOnly()) {
                 throw new IOException("Failed to keep native library read-only: " + soFile.getName());
             }
             markClean(soFile);
@@ -127,6 +148,15 @@ public final class NativeImageGuard {
             }
         }
         return count;
+    }
+
+    private static boolean scan(File soFile) {
+        return NativeBridgeHelper.ensureGxCoreLoaded()
+                && NativeBridgeHelper.scanImage(inputPath(soFile.getAbsolutePath()));
+    }
+
+    private static String inputPath(String path) {
+        return path;
     }
 
     private static boolean isElfImage(File file) {
