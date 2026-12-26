@@ -27,7 +27,7 @@ public class Interop {
 
     public static native boolean initializeInterop(Context context);
 
-    private static native void notificiation_registration_callback(String str);
+    private static native void notification_registration_callback(String str);
 
     @NonNull
     public static String getSystemProxy() {
@@ -84,7 +84,7 @@ public class Interop {
     }
 
     public static void NotificationRegisterCallback(String str) {
-        notificiation_registration_callback(str);
+        notification_registration_callback(str);
     }
 
     public static void RegisterWithGNS(Context context) {
