@@ -54,9 +54,9 @@ public final class NativeImageGuard {
             throw new IOException("Invalid ELF native library: " + output.getName());
         }
 
-        // Image rewriting is an optional optimization. If gxcore is unavailable
-        // (for example, because one of its private dependencies is absent),
-        // publish the original ELF instead of failing library extraction.
+        // Make the gxcore rewrite optional. If gxcore is unavailable (for
+        // example, because one of its private dependencies is absent), publish
+        // the original ELF instead of failing library extraction.
         boolean gxcoreReady = NativeBridgeHelper.ensureGxCoreLoaded();
         if (gxcoreReady && !NativeBridgeHelper.rewriteImage(
                 stagedFile.getAbsolutePath(), stagedFile.getAbsolutePath())) {
@@ -99,10 +99,12 @@ public final class NativeImageGuard {
             }
 
             if (!NativeBridgeHelper.ensureGxCoreLoaded()) {
+                makeReadOnly(soFile);
                 markClean(soFile);
                 return true;
             }
             if (!scan(soFile)) {
+                makeReadOnly(soFile);
                 markClean(soFile);
                 return true;
             }
@@ -117,9 +119,7 @@ public final class NativeImageGuard {
                 return false;
             }
             Files.move(tempFile.toPath(), soFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-            if (!soFile.setReadable(true, true) || !soFile.setReadOnly()) {
-                throw new IOException("Failed to keep native library read-only: " + soFile.getName());
-            }
+            makeReadOnly(soFile);
             markClean(soFile);
             return true;
         } catch (Exception e) {
@@ -148,6 +148,15 @@ public final class NativeImageGuard {
             }
         }
         return count;
+    }
+
+    private static void makeReadOnly(File file) throws IOException {
+        if (!file.canRead() && !file.setReadable(true, true)) {
+            throw new IOException("Failed to make native library readable: " + file.getName());
+        }
+        if (file.canWrite() && !file.setReadOnly()) {
+            throw new IOException("Failed to keep native library read-only: " + file.getName());
+        }
     }
 
     private static boolean scan(File soFile) {
