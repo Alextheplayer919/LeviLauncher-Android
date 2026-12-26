@@ -165,6 +165,18 @@ class MinecraftActivity : MainActivity(), PojavControlsHost {
         intent.putExtra("MINECRAFT_FIREBASE_API_KEY", apiKey)
         intent.putExtra("MINECRAFT_FIREBASE_PROJECT_ID", projectId)
         intent.putExtra("MINECRAFT_FIREBASE_SENDER_ID", senderId)
+
+        // Intent extras alone are not consumed by NotificationListenerService.
+        com.mojang.minecraftpe.NotificationListenerService.initialize(
+            this, appId, apiKey, projectId, senderId
+        )
+        trace.mark(
+            "Minecraft Firebase configuration handed to notification service",
+            "appIdPresent=" + appId.isNotBlank()
+                + ", apiKeyPresent=" + apiKey.isNotBlank()
+                + ", projectIdPresent=" + projectId.isNotBlank()
+                + ", senderIdPresent=" + senderId.isNotBlank()
+        )
     }
 
     private fun returnToLauncherAfterLaunchFailure() {
