@@ -406,8 +406,6 @@
         <item quantity="other">%1$d lớp • dưới → trên</item>
     </plurals>
 
-    <string name="genuine_badge_label">Giấy phép chưa được xác minh</string>
-    <string name="invalid_license_detected_toast">Đã phát hiện Minecraft không phải bản chính hãng. Hãy đảm bảo Minecraft của bạn được tải từ Google Play Store.</string>
 
     <string name="full_mods_title">Mod </string>
     <string name="total_mods">Tổng số mod:</string>

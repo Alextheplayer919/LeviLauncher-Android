@@ -406,8 +406,6 @@
         <item quantity="other">%1$d couches • bas → haut</item>
     </plurals>
 
-    <string name="genuine_badge_label">Licence non vérifiée</string>
-    <string name="invalid_license_detected_toast">Minecraft non officiel détecté. Assurez-vous d\'avoir la version du Play Store.</string>
 
     <string name="full_mods_title">Mods </string>
     <string name="total_mods">Total des mods :</string>

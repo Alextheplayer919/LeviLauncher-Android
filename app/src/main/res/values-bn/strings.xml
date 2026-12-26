@@ -406,8 +406,6 @@
         <item quantity="other">%1$dটি স্তর • নিচ থেকে ওপরে</item>
     </plurals>
 
-    <string name="genuine_badge_label">লাইসেন্স যাচাই হয়নি</string>
-    <string name="invalid_license_detected_toast">অননুমোদিত Minecraft শনাক্ত হয়েছে। Minecraft Google Play Store থেকে নেওয়া কি না নিশ্চিত করুন।</string>
 
     <string name="full_mods_title">মড</string>
     <string name="total_mods">মোট মড:</string>

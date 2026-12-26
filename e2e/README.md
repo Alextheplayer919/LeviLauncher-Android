@@ -43,11 +43,6 @@ All placeholder output is logged under the `LeviPlaceholder` tag.
 
 - **Device**: one that can run arm64-v8a code. An x86_64 emulator image with ARM translation
   (Android 11+) works; the launcher itself only ships arm64-v8a.
-- **Discord SDK library**: the launcher's prebuilt `libgxcore.so` links against
-  `libdiscord_partner_sdk.so`, so `app/libs/discord_partner_sdk.aar` must contain
-  `jni/arm64-v8a/libdiscord_partner_sdk.so`. CI downloads the real AAR with a token; without access,
-  take the library from a CI-built debug APK of the same commit
-  (`gh run download <run id> -n LeviLauncher-debug-apk`) and add it to the local AAR.
 - **Launcher-managed login** must be off (the default), as the placeholder has no account.
 - The runner never replaces a real Minecraft install: if `com.mojang.minecraftpe` on the device is
   not the placeholder, it stops and asks you to uninstall it.
