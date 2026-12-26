@@ -1,6 +1,7 @@
 package org.levimc.launcher.core.minecraft
 
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Build
@@ -64,7 +65,30 @@ object MinecraftRuntimePreparer {
             listener.onProgress(8, context.getString(R.string.ms_login_auth_xbox_device))
             listener.onLog("Preparing Microsoft account")
             try {
-                val accountState = MsftAuthManager.prepareAccountForLaunch(context.applicationContext)
+                // Minecraft reads XAL files from its redirected files directory. Exporting
+                // through applicationContext alone writes to the launcher's default directory,
+                // which can differ when a storage profile/version isolation is active.
+                val profileId = MinecraftLauncher.getStorageProfileId(version)
+                val minecraftFilesDir = launchIntent
+                    .getStringExtra(MinecraftLauncher.EXTRA_STORAGE_FILES_DIR)
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let(::File)
+                    ?: LauncherStorage.getStorageFilesRoot(
+                        context,
+                        profileId,
+                        version.versionIsolation,
+                        false
+                    )
+                if (!minecraftFilesDir.isDirectory && !minecraftFilesDir.mkdirs()) {
+                    throw IllegalStateException("Minecraft storage directory could not be created.")
+                }
+                val authContext = object : ContextWrapper(context.applicationContext) {
+                    override fun getFilesDir(): File = minecraftFilesDir
+                    override fun getApplicationContext(): Context = this
+                }
+                listener.onLog("Using Minecraft profile storage for XAL credentials")
+                trace.mark("Minecraft XAL storage selected", minecraftFilesDir.absolutePath)
+                val accountState = MsftAuthManager.prepareAccountForLaunch(authContext)
                 when (accountState) {
                     MsftAuthManager.LaunchAccountState.CACHED_OFFLINE -> {
                         listener.onLog(context.getString(R.string.accounts_launch_cached_offline))
